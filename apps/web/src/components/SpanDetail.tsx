@@ -209,7 +209,7 @@ export function SpanDetail({ span }: { span: Span }) {
             <span className="tabular-nums text-ink">{formatConfidence(confidence)}</span>
           </div>
           <p className="mt-1.5 text-2xs text-ink-muted">
-            Mean token probability.
+            Geometric mean token probability.
             {lowConfidence && (
               <span className="text-status-warn">
                 {" "}

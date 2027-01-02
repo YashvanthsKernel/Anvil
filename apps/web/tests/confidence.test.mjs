@@ -39,4 +39,15 @@ test("never rounds a score up across the low limit", () => {
   assert.equal(formatConfidence(0.6), "60%");
   assert.equal(formatConfidence(0.57), "57%");
   assert.equal(formatConfidence(1), "100%");
+  assert.equal(formatConfidence(0.5999999999999), "59%");
+  // The largest double below 0.6.
+  const justUnder = 0.6 - Number.EPSILON / 2;
+  assert.ok(justUnder < 0.6);
+  assert.equal(formatConfidence(justUnder), "59%");
+});
+
+test("shows every whole percentage as itself", () => {
+  assert.equal(formatConfidence(0.29), "29%");
+  assert.equal(formatConfidence(0), "0%");
+  for (let n = 0; n <= 100; n++) assert.equal(formatConfidence(n / 100), `${n}%`, `${n}/100`);
 });

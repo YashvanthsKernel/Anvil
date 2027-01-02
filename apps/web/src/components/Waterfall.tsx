@@ -238,7 +238,7 @@ export function Waterfall({
                     {confidence !== null && confidence < LOW_CONFIDENCE && (
                       <span
                         className="shrink-0 rounded border border-status-warn/40 px-1 font-mono text-2xs text-status-warn"
-                        title={`Low confidence: ${formatConfidence(confidence)} mean token probability`}
+                        title={`Low confidence: ${formatConfidence(confidence)} geometric mean token probability`}
                       >
                         low<span className="hidden sm:inline"> conf</span>
                         <span className="sr-only"> confidence, {formatConfidence(confidence)}</span>
