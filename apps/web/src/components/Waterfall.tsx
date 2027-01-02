@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { formatConfidence, LOW_CONFIDENCE, spanConfidence } from "@/lib/confidence";
 import { formatDuration } from "@/lib/format";
 import type { TraceDetail } from "@/lib/types";
 import { ignoreTraceNavigationTarget, nextTraceIndex, traceNavigationAction } from "@/lib/traceNavigation";
@@ -167,6 +168,7 @@ export function Waterfall({
             const hasChildren = row.children.length > 0;
             const isCollapsed = collapsed.has(s.id);
             const share = spanDurationShare(row, model.elapsedMs);
+            const confidence = spanConfidence(s);
             const durationLabel = row.openEnded
               ? trace.status === "abandoned"
                 ? "abandoned"
@@ -231,6 +233,15 @@ export function Waterfall({
                         title="Parent span was never received — shown at root level"
                       >
                         orphan
+                      </span>
+                    )}
+                    {confidence !== null && confidence < LOW_CONFIDENCE && (
+                      <span
+                        className="shrink-0 rounded border border-status-warn/40 px-1 font-mono text-2xs text-status-warn"
+                        title={`Low confidence: ${formatConfidence(confidence)} mean token probability`}
+                      >
+                        low<span className="hidden sm:inline"> conf</span>
+                        <span className="sr-only"> confidence, {formatConfidence(confidence)}</span>
                       </span>
                     )}
                   </button>

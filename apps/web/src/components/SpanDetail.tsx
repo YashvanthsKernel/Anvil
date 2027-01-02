@@ -1,6 +1,8 @@
 "use client";
 
+import clsx from "clsx";
 import { useMemo } from "react";
+import { formatConfidence, LOW_CONFIDENCE, spanConfidence } from "@/lib/confidence";
 import { formatCost, formatDuration, formatTokens, shortId } from "@/lib/format";
 import type { Span } from "@/lib/types";
 import { JsonView } from "./JsonView";
@@ -123,6 +125,8 @@ export function SpanDetail({ span }: { span: Span }) {
   const attrs = span.attributes ?? {};
   const template = typeof attrs.template === "string" ? attrs.template : null;
   const restAttrs = Object.fromEntries(Object.entries(attrs).filter(([k]) => k !== "template"));
+  const confidence = spanConfidence(span);
+  const lowConfidence = confidence !== null && confidence < LOW_CONFIDENCE;
 
   const spanJson = useMemo(() => formatJson(span), [span]);
   const curlSnippet = useMemo(() => buildCurlSnippet(span), [span]);
@@ -192,6 +196,29 @@ export function SpanDetail({ span }: { span: Span }) {
           </div>
         </dl>
       </Section>
+
+      {confidence !== null && (
+        <Section title="Model confidence">
+          <div className="flex items-center gap-3 font-mono text-2xs">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-iron-800" aria-hidden="true">
+              <div
+                className={clsx("h-full rounded-full", lowConfidence ? "bg-status-warn" : "bg-ember")}
+                style={{ width: `${confidence * 100}%` }}
+              />
+            </div>
+            <span className="tabular-nums text-ink">{formatConfidence(confidence)}</span>
+          </div>
+          <p className="mt-1.5 text-2xs text-ink-muted">
+            Mean token probability.
+            {lowConfidence && (
+              <span className="text-status-warn">
+                {" "}
+                Low confidence (below {formatConfidence(LOW_CONFIDENCE)}).
+              </span>
+            )}
+          </p>
+        </Section>
+      )}
 
       {span.error && (
         <Section title="Error">
